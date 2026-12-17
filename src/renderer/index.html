@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>download-web-videos</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div>
+<div class="ambient ambient-b"></div>
+
+<div class="app-shell">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+                <img src="../assets/icon.png" alt="">
+            </div>
+            <div class="brand-copy">
+                <h1>download-web-<span>videos</span></h1>
+                <p>作者：天佑 · 基于 GitHub/nrz123 的 media-downloader 改良重写</p>
+            </div>
+        </div>
+        <div class="top-right">
+            <button id="btnHelp" class="btn btn-ghost btn-sm btn-automation" type="button" title="打开内置使用说明书、注意事项与常见问题">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"></path><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20"></path></svg>
+                使用手册
+            </button>
+            <button id="btnAutomation" class="btn btn-secondary btn-sm btn-automation" type="button" title="打开六款创作软件的自动化连接器">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7l8 4 8-4-8-4Z"></path><path d="m4 12 8 4 8-4"></path><path d="m4 17 8 4 8-4"></path></svg>
+                自动化工作台
+            </button>
+            <div id="toolChips" class="tool-chips" aria-label="工具状态"></div>
+        </div>
+    </header>
+
+    <main>
+        <section class="composer-card">
+            <div class="composer-head">
+                <div>
+                    <h2>新建下载</h2>
+                    <p class="sub">直接粘贴视频链接，或整段粘入平台分享文案（自动提取其中的链接）。智能下载优先调用 yt-dlp；不支持或需要登录时自动切换网页捕获。</p>
+                </div>
+            </div>
+
+            <div class="composer-row">
+                <div class="url-box">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                    </svg>
+                    <input id="urlInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴视频链接或分享文案，自动识别其中的网址…">
+                </div>
+                <select id="qualitySelect" class="select quality-select" title="画质（仅 yt-dlp 引擎）">
+                    <option value="best">最佳画质</option>
+                    <option value="2160">4K · ≤2160p</option>
+                    <option value="1080">1080p</option>
+                    <option value="720">720p</option>
+                    <option value="480">480p</option>
+                    <option value="360">360p</option>
+                    <option value="audio">仅音频 · MP3</option>
+                </select>
+                <button id="btnDownload" class="btn btn-primary" type="button">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 19h16"></path></svg>
+                    智能下载
+                </button>
+                <button id="btnCapture" class="btn btn-secondary" type="button" title="打开内嵌浏览器，捕获 MediaSource 分片并自动合并">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="m10 9 4 2.5-4 2.5z"></path></svg>
+                    网页捕获
+                </button>
+            </div>
+
+            <div class="composer-options">
+                <label class="check"><input id="playlistChk" type="checkbox"><span class="check-ui"></span><span>允许播放列表</span></label>
+                <label class="check"><input id="subtitlesChk" type="checkbox"><span class="check-ui"></span><span>下载字幕（中/英）</span></label>
+                <label class="check" title="仅网页捕获：视频被暂停时自动静音继续播放，让播放器持续缓冲分片；取消勾选即可恢复普通暂停。"><input id="keepBufferingChk" type="checkbox"><span class="check-ui"></span><span>暂停时自动静音续播</span></label>
+                <label class="cookie-box">登录 Cookie
+                    <select id="cookiesSelect" class="select select-small">
+                        <option value="none">不使用</option>
+                        <option value="chrome">Chrome</option>
+                        <option value="edge">Edge</option>
+                        <option value="firefox">Firefox</option>
+                        <option value="brave">Brave</option>
+                        <option value="opera">Opera</option>
+                        <option value="vivaldi">Vivaldi</option>
+                    </select>
+                </label>
+                <span class="engine-tip"><span class="dot cyan"></span>智能下载 = yt-dlp<span class="sep"></span><span class="dot violet"></span>网页捕获 = MSE + 自动合并</span>
+            </div>
+        </section>
+
+        <section class="directory-bar">
+            <div class="directory-info">
+                <div class="folder-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+                </div>
+                <div class="directory-text">
+                    <span class="label">保存到</span>
+                    <span id="dirPath" class="path" title="当前保存目录">—</span>
+                </div>
+            </div>
+            <div class="directory-actions">
+                <button id="btnChooseDir" class="btn btn-ghost btn-sm" type="button">更改目录</button>
+                <button id="btnOpenDir" class="btn btn-ghost btn-sm" type="button">打开目录</button>
+            </div>
+        </section>
+
+        <section class="stats-row" aria-label="任务统计">
+            <div class="stat-card"><span class="stat-k">全部任务</span><strong id="statTotal">0</strong><span class="stat-deco deco-blue"></span></div>
+            <div class="stat-card"><span class="stat-k">进行中 / 排队</span><strong id="statActive" class="cyan-text">0</strong><span class="stat-deco deco-cyan"></span></div>
+            <div class="stat-card"><span class="stat-k">已完成</span><strong id="statDone" class="green-text">0</strong><span class="stat-deco deco-green"></span></div>
+            <div class="stat-card"><span class="stat-k">失败 / 取消</span><strong id="statFailed" class="red-text">0</strong><span class="stat-deco deco-red"></span></div>
+        </section>
+
+        <section class="tasks-section">
+            <div class="section-head">
+                <div class="section-title">
+                    <h2>任务队列</h2>
+                    <span id="queueHint" class="queue-hint">串行执行 · 一次一个任务</span>
+                </div>
+                <button id="btnClearFinished" class="btn btn-ghost btn-sm" type="button">清除已结束</button>
+            </div>
+            <div id="taskList" class="task-list"></div>
+            <div id="emptyState" class="empty-state">
+                <div class="empty-art" aria-hidden="true">
+                    <svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="8" y="14" width="48" height="34" rx="7"></rect>
+                        <path d="M24 54h16M32 48v6"></path>
+                        <path d="M32 23v13"></path><path d="m26 31 6 6 6-6"></path>
+                    </svg>
+                </div>
+                <h3>还没有任务</h3>
+                <p>在上方粘贴链接，选择画质后点击「智能下载」。<br>若站点需要手动播放或登录，可点击「网页捕获」，等待缓冲完成后关闭捕获窗口，程序会自动合并音视频。</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>download-web-videos <span id="appVersion">v0.5.1</span></span>
+        <span class="footer-dot">•</span>
+        <span>作者：天佑 · 本地运行 · 无遥测 · 下载前请确认有权获取该内容</span>
+        <span class="footer-dot">•</span>
+        <button id="btnShowLegal" class="link-btn" type="button">免责声明</button>
+    </footer>
+</div>
+
+<div id="legalModal" class="legal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+    <div class="legal-dialog">
+        <div class="legal-head">
+            <div class="legal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.4 2.9 7.6 7 9 4.1-1.4 7-4.6 7-9V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            </div>
+            <div class="legal-title-wrap">
+                <span class="legal-kicker" id="legalKicker">首次使用确认</span>
+                <h2 id="legalTitle">使用须知与免责声明</h2>
+                <div class="legal-meta" id="legalMeta"></div>
+            </div>
+        </div>
+        <div class="legal-body" id="legalBody" tabindex="0"></div>
+        <label class="legal-check" id="legalCheckWrap">
+            <input id="legalAgree" type="checkbox">
+            <span class="check-ui"></span>
+            <span>我已完整阅读并理解上述《使用须知与免责声明》，并同意在合法授权范围内使用本软件。</span>
+        </label>
+        <div class="legal-actions">
+            <button id="btnLegalDecline" class="btn btn-ghost" type="button">不同意并退出</button>
+            <button id="btnLegalAccept" class="btn btn-primary" type="button" disabled>同意并继续</button>
+        </div>
+        <div class="legal-foot">版本化的首次使用确认会保存在本地；更新免责声明后可能需要重新确认。本提示不构成法律意见，发布或商用前请咨询专业律师。</div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="../url-utils.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

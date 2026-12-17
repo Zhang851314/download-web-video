@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Custom protocol guard fixture</title></head>
+<body>
+<a id="bad" href="bytedance://from-anchor">custom scheme anchor</a>
+<script>
+window.__protocolReport = { hookAtScriptStart: !!(window.__mdcCaptureHook && window.__mdcCaptureHook.version) };
+setTimeout(function () {
+    try {
+        var ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+        var anchor = document.getElementById('bad');
+        var notCanceled = anchor.dispatchEvent(ev);
+        window.__protocolReport.anchorPrevented = ev.defaultPrevented;
+        window.__protocolReport.dispatchReturned = notCanceled;
+    } catch (e) { window.__protocolReport.anchorError = String(e); }
+    try {
+        var opened = window.open('bytedance://from-window-open', '_blank');
+        window.__protocolReport.windowOpenWasNull = (opened === null);
+    } catch (e) { window.__protocolReport.openError = String(e); }
+    try {
+        window.__mdcCaptureBridge.diag('PROTOCOL_TEST ' + JSON.stringify(window.__protocolReport));
+    } catch (_) {}
+    document.title = 'PROTOCOL_FIXTURE_DONE';
+}, 700);
+</script>
+</body>
+</html>

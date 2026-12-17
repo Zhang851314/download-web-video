@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>使用说明书、注意事项与常见问题 - download-web-videos</title>
+    <link rel="stylesheet" href="help.css">
+</head>
+<body>
+<div class="paper">
+    <aside class="toc">
+        <div class="brand"><div class="logo"><img src="../assets/icon.png" alt=""></div><div><strong>download-web-videos</strong><span>作者：天佑 · 使用手册 v0.5.1</span></div></div>
+        <nav>
+            <a href="#quick">1. 快速开始</a>
+            <a href="#download">2. 智能下载</a>
+            <a href="#capture">3. 网页捕获（MSE）</a>
+            <a href="#capture-control">4. 暂停续播与自动收尾</a>
+            <a href="#automation">5. 自动化工作台</a>
+            <a href="#files">6. 文件保存在哪里</a>
+            <a href="#cautions">7. 注意事项</a>
+            <a href="#faq">8. 常见问题 FAQ</a>
+            <a href="#license">9. 第三方组件与免责声明</a>
+        </nav>
+        <div class="toc-foot">本手册内置于软件，可随时从主界面顶部「使用手册」打开。</div>
+    </aside>
+
+    <main>
+        <header class="hero">
+            <span class="eyebrow">QUICK GUIDE · CAUTIONS · FAQ</span>
+            <h1>使用说明书、注意事项与常见问题</h1>
+            <p>适用于 download-web-videos 0.5.1 · 作者：天佑 · 基于 GitHub 作者 nrz123 的 media-downloader 开源软件改良重写。只做你有权获取、处理和导出的内容；不绕过 VIP、DRM、水印或付费导出限制。</p>
+        </header>
+
+        <section id="quick">
+            <h2><span>01</span>快速开始</h2>
+            <ol>
+                <li><strong>解压运行：</strong>把 ZIP 完整解压后，双击 <code>启动 download-web-videos.cmd</code> 或 <code>app\download-web-videos.exe</code>。不要直接在压缩包预览里运行。</li>
+                <li><strong>首次免责声明：</strong>勾选“我已完整阅读并理解”，再点「同意并继续」。不同意会退出。同意记录保存在本机，声明版本更新后会重新询问。</li>
+                <li><strong>选择操作：</strong>普通页面用「智能下载」；需要边播边抓的页面用「网页捕获」，或让智能下载在直取失败后自动切换。</li>
+                <li><strong>等待完成：</strong>下载/合并完成后，任务卡显示「已完成」，可点「打开文件」或「所在文件夹」。</li>
+                <li><strong>更多工具：</strong>顶部「使用手册」打开本页；「自动化工作台」连接已安装的创作软件。</li>
+            </ol>
+            <div class="tip">主界面页脚的「免责声明」可以随时重新查看声明全文。</div>
+        </section>
+
+        <section id="download">
+            <h2><span>02</span>智能下载（yt-dlp 引擎）</h2>
+            <h3>操作步骤</h3>
+            <p>在输入框粘贴视频网页、媒体直链，或整段平台分享文案。软件会自动提取其中的链接，例如从“4.35 :9pm … https://v.douyin.com/xxx/ 复制此链接…”中取出网址。然后选画质，点「智能下载」或按回车。</p>
+            <h3>画质与其他选项</h3>
+            <ul>
+                <li><strong>画质：</strong>最佳、4K（≤2160p）、1080p、720p、480p、360p、仅音频 MP3。画质是上限，实际受站点提供格式和账号权限影响。</li>
+                <li><strong>允许播放列表：</strong>不勾时只处理单个视频；勾选后允许 yt-dlp 按播放列表下载，可能生成多个文件。</li>
+                <li><strong>下载字幕：</strong>尝试下载自动/人工字幕（简体中文、中文、英文等），保存在视频同目录。</li>
+                <li><strong>登录 Cookie：</strong>对需要登录的站点选择 Chrome / Edge / Firefox 等来源。软件不保存 Cookie 内容，由 yt-dlp 读取；浏览器占用数据库时可能读取失败，可关闭浏览器重试。并非所有 VIP 站点都能靠 Cookie 解决，提取器不支持时仍会失败。</li>
+            </ul>
+            <h3>“智能下载”的尝试顺序</h3>
+            <ol>
+                <li>先运行 yt-dlp 尝试直接解析视频信息并下载（最快路径，成功就直接完成）。</li>
+                <li>仅当 yt-dlp 明确失败，且属于不支持的页面、需要 Cookie/登录、或抖音/爱奇艺/红果等已知需要浏览器播放的站点时，才自动切换为 MSE 网页捕获。</li>
+                <li>自动回退的任务会带黄色标记「已先尝试 yt-dlp 直取」，并在备注中显示回退原因；完成后的备注为“已从 yt-dlp 自动回退网页捕获”。日志会同时记录 yt-dlp 实际报错与回退动作。</li>
+            </ol>
+        </section>
+
+        <section id="capture">
+            <h2><span>03</span>网页捕获（MSE 引擎）</h2>
+            <p>网页捕获不是下载源文件，而是让内嵌浏览器正常播放，把播放器通过 MediaSource Extensions（MSE）喂给浏览器的视频/音频分片复制到本地，再用 ffprobe 识别、ffmpeg 无损合并。</p>
+            <h3>操作步骤</h3>
+            <ol>
+                <li>粘贴网址后点「网页捕获」（或由智能下载自动回退），软件打开一个内嵌浏览器窗口。</li>
+                <li>像平时一样播放视频；需要登录/会员权限的网站，必须<strong>在这个捕获窗口里登录</strong>，普通 Chrome 的登录态不会自动共享进来。</li>
+                <li>播放器缓冲完成后，可以点主界面任务卡的「完成并合并」。也可以直接关闭捕获窗口；或等待播放结束后自动收尾。</li>
+                <li>软件自动选择数据量最大的视频轨和音频轨合并，输出 MP4/WebM/MKV，原始分片保留在 data\captures\任务ID 下。</li>
+            </ol>
+            <h3>哪些能抓 / 哪些抓不到</h3>
+            <ul>
+                <li>能抓：网页播放器通过 MediaSource 的 addSourceBuffer/appendBuffer 喂入的无 DRM 数据；子框架 iframe 也会注入 Hook。</li>
+                <li>不一定能抓：普通直连 <code>&lt;video src&gt;</code> 本来就不走 MSE（这种情况应优先让 yt-dlp 直取）；MediaRecorder、WebRTC、Canvas/WebCodecs 自绘、Worker 内 MSE 无法保证。</li>
+                <li>不破解：Widevine/PlayReady 等 DRM 加密流只可能得到加密分片，合并出来也可能无法播放；不提供去水印、解密会员素材、去广告。</li>
+            </ul>
+        </section>
+
+        <section id="capture-control">
+            <h2><span>04</span>暂停续播、播放结束与自动合并</h2>
+            <h3>为什么网页捕获比直链下载慢？</h3>
+            <p>MSE 捕获只能拿到播放器实际请求并 append 的分片，速度受源站分片供给、播放器预缓冲策略和播放进度影响，不能超过页面实际喂入速度。yt-dlp 能解析的站点直接下载会快很多；只有直取失败才回退捕获。</p>
+            <h3>「暂停时自动静音续播」默认开启</h3>
+            <p>如果捕获时点击暂停，普通播放器会停止继续加载分片。软件 Hook 会在 280ms 后自动执行静音 <code>video.play()</code>，让播放器继续工作、继续缓冲。任务备注会显示“检测到暂停：已自动静音续播以继续缓冲”。</p>
+            <ul>
+                <li>要完全停止捕获：点「完成并合并」或关闭捕获窗口，而不是暂停。</li>
+                <li>希望暂停就真的停：在主界面取消勾选「暂停时自动静音续播」。</li>
+                <li>每个视频 15 秒内最多自动续播 4 次，防止与报错页面或网站策略死循环；失败会提示手动继续播放。</li>
+                <li>此功能仅保证原生 &lt;video&gt; 的暂停/播放路径；完全自绘、暂停即销毁媒体源或主动断流的播放器仍可能继续停住。</li>
+            </ul>
+            <h3>播放结束自动收尾</h3>
+            <ul>
+                <li>Hook 监听 &lt;video&gt; 的 <code>ended</code> 与 <code>MediaSource.endOfStream</code>。播放结束后状态显示「可合并」。</li>
+                <li>播放结束且 <strong>连续 10 秒没有新分片</strong>，软件自动关闭捕获窗口、合并并完成任务，不用你一直等。</li>
+                <li>若这 10 秒内又收到新分片（广告切正片、下一集自动播放、重新缓冲），计时自动取消并继续抓取，避免误截断。</li>
+                <li><code>endOfStream</code> 只提示“缓冲已完整写入”，不会在你还在观看时自动关窗。</li>
+                <li>任何时候都可以手动点「完成并合并」立即收尾；「取消捕获」则结束并丢弃本次合并。</li>
+            </ul>
+        </section>
+
+        <section id="automation">
+            <h2><span>05</span>自动化工作台</h2>
+            <p>主界面顶部「自动化工作台」显示当前电脑实际检测到的软件状态；未安装的不会假装可用。自动化只调用你有权使用的软件公开接口/界面，不授予任何软件权限。</p>
+            <table>
+                <thead><tr><th>软件</th><th>当前实现</th><th>说明 / 限制</th></tr></thead>
+                <tbody>
+                    <tr><td>Adobe Photoshop</td><td>ExtendScript 接口检测；导出当前文档可见顶层图层为 PNG</td><td>需自行安装并合法授权；先打开文档并备份。COM 不可用时尝试 Photoshop.exe -r 文件桥。未在真实作品上验证全部边界。</td></tr>
+                    <tr><td>Adobe Premiere Pro</td><td>生成官方 ExtendScript 工程素材清单脚本</td><td>需在 Premiere 的 文件→脚本→运行脚本 中手动执行，只读工程信息；未实现批量剪辑或绕过导出。</td></tr>
+                    <tr><td>Lightroom / Classic</td><td>生成官方 SDK 导出原件副本 .lrplugin</td><td>通过增效工具管理器加载，导出选中照片的原件副本；未安装环境无法实测，请先用副本。</td></tr>
+                    <tr><td>剪映专业版</td><td>安装检测、启动、聚焦窗口</td><td>复杂剪辑界面自动化尚未实机录制，不能保证自动套模板/自动导出。</td></tr>
+                    <tr><td>CapCut 国际版</td><td>安装检测、启动/聚焦连接器</td><td>本机未安装；需实机验证。</td></tr>
+                    <tr><td>美图秀秀</td><td>安装检测、启动/聚焦连接器</td><td>本机未安装；需实机验证。</td></tr>
+                </tbody>
+            </table>
+            <p>非默认安装路径可写 <code>data\automation-paths.json</code>（键：photoshop、premiere、lightroom、jianying、capcut、meitu，值为 exe 绝对路径），或设置对应环境变量。该文件只留在本地，不随公开源码发布。</p>
+        </section>
+
+        <section id="files">
+            <h2><span>06</span>文件保存在哪里</h2>
+            <table>
+                <thead><tr><th>位置</th><th>内容</th></tr></thead>
+                <tbody>
+                    <tr><td><code>downloads\</code></td><td>默认下载目录：yt-dlp 成品、MSE 自动合并成片。可在界面「更改目录」修改。</td></tr>
+                    <tr><td><code>data\captures\任务ID\</code></td><td>每次捕获的原始视频/音频分片（UUID.mp4/webm），用于排错或重新合并。</td></tr>
+                    <tr><td><code>data\logs\app.log 和 task-*.log</code></td><td>主日志与单任务日志：yt-dlp 报错、自动回退原因、分片事件、ffmpeg 输出校验。</td></tr>
+                    <tr><td><code>data\history.json</code></td><td>最近 100 条已结束任务历史（不含活动任务进度）。</td></tr>
+                    <tr><td><code>data\settings.json</code></td><td>画质、字幕、Cookie、自动续播、下载目录等设置。</td></tr>
+                    <tr><td><code>data\legal-acceptance.json</code></td><td>已同意的免责声明版本、哈希、时间。</td></tr>
+                    <tr><td><code>data\automation-paths.json</code></td><td>可选：本机非默认软件安装路径，仅本地使用。</td></tr>
+                    <tr><td><code>automation-output\</code></td><td>自动化生成脚本/插件/导出的图层 PNG。</td></tr>
+                </tbody>
+            </table>
+            <div class="tip">整个软件是便携目录：把解压文件夹移动/复制到哪里，data 与 downloads 就在那里创建/保存。不要把这些个人目录上传到 GitHub。</div>
+        </section>
+
+        <section id="cautions">
+            <h2><span>07</span>注意事项</h2>
+            <ul class="warnings">
+                <li><strong>仅限合法授权：</strong>只下载/处理你拥有权利或已获授权的内容，遵守目标网站条款、著作权、肖像权和隐私法规。</li>
+                <li><strong>不绕过付费或 DRM：</strong>不破解 VIP、SVIP、订阅、租户权限、不去水印、不抓取加密素材明文。浏览器能播放不等于拿到未加密原文件。</li>
+                <li><strong>支持不等于官方：</strong>软件名称/标识仅说明兼容对象；与字节跳动、Adobe、美图、快手、原 media-downloader 作者均无隶属或授权关系。</li>
+                <li><strong>VIP 登录要分清：</strong>普通 Chrome 的 VIP 登录不会自动传给捕获窗口；要在捕获窗口登录。Cookie 下拉只影响 yt-dlp；某些站点（如当前爱奇艺）即使带浏览器 Cookie 提取器仍可能失败。</li>
+                <li><strong>广告可能被捕获：</strong>若广告和正片共用同一 MSE，广告分片也会写入；软件不去广告。广告结束后的 ended 若后接正片，只要 10 秒内出现新分片就会取消自动收尾；若间隔更久可能提前完成广告片段，此时请取消并重试/调整。</li>
+                <li><strong>备份工程：</strong>自动化工作台会读取文档/工程，Photoshop 图层导出会临时切换图层可见性后恢复，不会截图上传；处理重要工程前先备份，先用副本验证。</li>
+                <li><strong>文件来源与许可证：</strong>公开分发二进制前替换/审阅第三方 FFmpeg/FFprobe 来源，遵守 GPL 等许可证；保留 Electron/Chromium、yt-dlp 许可文件。</li>
+                <li><strong>未签名程序：</strong>Windows 可能提示未知发布者；只从你信任的来源获取并核对 SHA-256。</li>
+            </ul>
+        </section>
+
+        <section id="faq">
+            <h2><span>08</span>常见问题 FAQ</h2>
+            <details open><summary>Q1：为什么智能下载最后变成“网页捕获”，是不是没先尝试直取？</summary><p>不是。日志显示先运行了 yt-dlp：例如抖音会得到 <code>[Douyin] ... Fresh cookies ... needed</code> 或 403；yt-dlp 失败后才自动打开网页捕获。任务卡会标“已先尝试 yt-dlp 直取”。直取成功的站点（如多数 B 站/直链）不会打开捕获窗口。</p></details>
+            <details><summary>Q2：为什么抖音 yt-dlp 有 403 / Fresh cookies，浏览器登录了也不行？</summary><p>yt-dlp 的抖音接口需要它认可的 fresh cookies，当前版本即使读取本机 Chrome 仍返回同样的 403（已实测）。所以选择自动回退捕获。捕获窗口用自己的浏览器会话，可以直接播放；需要时在捕获窗口里登录。</p></details>
+            <details><summary>Q3：为什么爱奇艺有 VIP 还能播，却不能直接下载？</summary><p>日志中 yt-dlp 的 iqiyi 提取器报 <code>Can't find any video</code>，带 Chrome Cookie 仍失败。这是提取器解析不了当前页面，不是会员状态问题；VIP 也不会解除 DRM。新版已对爱奇艺自动回退捕获，但加密/受保护内容可能仍不可用。</p></details>
+            <details><summary>Q4：为什么红果短剧必须网页捕获？</summary><p>yt-dlp 没有对应提取器，泛型返回 Unsupported URL；它是网页播放器 MSE 流，因此回退捕获。捕获速度跟随播放器实际缓冲，不是带宽全速下载。</p></details>
+            <details><summary>Q5：网页捕获暂停后就不加载，怎么继续缓存？</summary><p>保持主界面「暂停时自动静音续播」勾选（默认开启）。捕获窗口里暂停后约 0.28 秒自动静音续播，继续向播放器要分片。想普通暂停就取消勾选。要停止捕获请点「完成并合并」或关闭窗口。</p></details>
+            <details><summary>Q6：播放完了为什么还显示“捕获中”？</summary><p>旧版只能等待关窗；0.4.1 起监听 ended，播放结束显示「可合并」，10 秒无新分片自动收尾合并。若页面自动播放下一集或继续缓冲，会继续捕获直到下一次结束/空闲。随时可点「完成并合并」。</p></details>
+            <details><summary>Q7：为什么捕获窗口弹出“获取打开此 'bytedance' 链接的应用”？</summary><p>抖音页面试图把 <code>bytedance://</code> 等自定义协议交给 Windows 打开客户端。0.4.3 起在 Electron 内部注册这些协议为空响应，并在页面注入层拦截自定义协议链接/window.open，不再让系统接管；如果仍出现，更新到最新版本并重启。</p></details>
+            <details><summary>Q8：网页捕获生成 MP4 但打不开/没有声音？</summary><p>可能只抓到广告或开头、捕获时中断、内容为 DRM 加密分片，或平台只给视频没给音频。查看 data\captures 与 task-*.log：正常应有视频+音频两条流并 probe 成功。DRM 流无法通过本工具解密。</p></details>
+            <details><summary>Q9：点“打开文件”提示已被移动或删除？</summary><p>0.3.1 起已修复旧版中文路径乱码：历史中的坏路径会按 [视频ID].扩展名 自动回查真实文件；如果确实手动移动/删除了文件，仍会提示不存在。可在下载目录重新查找。</p></details>
+            <details><summary>Q10：删除记录提示“活动中的任务请先取消”？</summary><p>0.3.2 起已修复历史任务被误判为活动任务。真正正在下载/捕获/合并的任务仍不能删除，请先「取消下载/取消捕获」，或等完成后再删。历史记录「清除已结束」可批量清理。</p></details>
+            <details><summary>Q11：为何提示 FFmpeg/ffprobe 不可用或某些格式转码失败？</summary><p>工具位于 app\resources\bin。当前内置 ffmpeg 4.4.1 full 支持常见流复制、MP3 转码等；如果缺失或被安全软件隔离，可从官方获取对应版本放回（不随 Git 源码提交），或设置 MDC_BIN_DIR。FFprobe 裁剪版不支持 MP3 探测，但用于捕获轨道检测正常。</p></details>
+            <details><summary>Q12：如何更新 yt-dlp？</summary><p>从 yt-dlp 官方 Releases 下载 yt-dlp.exe，覆盖 app\resources\bin\yt-dlp.exe 后重启。部分站点需要最新提取器；提取器本身不支持/DRM 的站点仍需捕获或等待上游修复。</p></details>
+            <details><summary>Q13：设置里的 Cookie 来源怎么选？</summary><p>仅在使用 yt-dlp 的站点需要登录时选择；读取失败时关闭浏览器重试。Cookie 只交给 yt-dlp，不写入日志、不上传。捕获窗口登录态独立，需要单独在捕获窗登录。</p></details>
+            <details><summary>Q14：怎样安全地反馈问题？</summary><p>提供 app.log 和对应 task-*.log，并说明时间点；不要公开 Cookie、账号、激活信息、版权内容或个人路径。可删除标题/本地用户名后再分享。内置免责声明与日志均保存在本地，不会自动上传。</p></details>
+        </section>
+
+        <section id="license">
+            <h2><span>09</span>第三方组件与免责声明</h2>
+            <ul>
+                <li><strong>download-web-videos 作者：天佑。</strong>本软件基于 GitHub 作者 <strong>nrz123</strong> 的 media-downloader 开源软件（0.0.1，仓库 <code>https://github.com/nrz123/media-downloader</code>）改良重写，保留原作者署名。原作者未参与、认可或背书本修改版本；上游仓库未检索到明确许可证，公开分发衍生项目前应先取得许可并保留证明。</li>
+                <li>Electron 28.2.6 / Chromium 120：保留 LICENSE.electron.txt、LICENSES.chromium.html。</li>
+                <li>yt-dlp 官方版本：Unlicense；FFmpeg/FFprobe：GPL 构建，公开分发二进制需遵守相应许可证与源码提供义务。详见随附 THIRD_PARTY_NOTICES.md、NOTICE.md。</li>
+                <li>软件按“现状”提供，不保证无错误或不中断；在适用法律允许的最大范围内不承担间接/后果性损失。完整免责声明以首次启动弹窗及 data\legal-acceptance.json 对应版本为准。</li>
+                <li>本手册是一般使用说明，不构成法律意见。公开/商用前请咨询专业律师，并确保你自己安装的第三方软件具有合法授权。</li>
+            </ul>
+        </section>
+
+        <footer>download-web-videos · 作者：天佑 · 基于 nrz123 的 media-downloader 改良重写 · 使用手册 v0.5.1 · 本地离线帮助页，无遥测、无外部资源。</footer>
+    </main>
+</div>
+</body>
+</html>

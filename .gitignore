@@ -1,0 +1,20 @@
+# Public source repository ignore list
+/app/
+/data/
+/downloads/
+/automation-output/
+/tmp/
+/test/evidence/
+/test/output/
+/test/sandbox-*/
+/test/_check*/
+*.zip
+*.7z
+*.exe
+*.dll
+*.log
+*.tmp
+.env
+.env.*
+data/legal-acceptance.json
+data/automation-paths.json

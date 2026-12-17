@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>自动化工作台 - download-web-videos</title>
+    <link rel="stylesheet" href="automation.css">
+</head>
+<body>
+<div class="ambient a1"></div>
+<div class="ambient a2"></div>
+<div class="auto-shell">
+    <header class="auto-head">
+        <div class="brand">
+            <div class="mark" aria-hidden="true">
+                <img src="../assets/icon.png" alt="">
+            </div>
+            <div>
+                <span class="kicker">DOWNLOAD-WEB-VIDEOS · AUTOMATION</span>
+                <h1>创作软件自动化工作台 <span>v0.5.1</span></h1>
+                <p>download-web-videos · 作者：天佑　·　阶段 1 官方脚本 / 插件接口　·　阶段 2 桌面连接器</p>
+            </div>
+        </div>
+        <button id="btnOpenOutput" class="btn btn-ghost" type="button">打开输出目录</button>
+    </header>
+
+    <div class="policy-banner">
+        <div class="policy-icon">i</div>
+        <div><strong>授权边界：</strong>本工作台只做你有权使用的素材整理、读取、导出辅助与界面操作；不破解会员、不绕过 VIP 导出、不去水印、不规避授权校验。使用前请保存并备份工程。</div>
+    </div>
+
+    <div id="catalogState" class="catalog-state">正在探测已安装的软件…</div>
+    <main id="appGrid" class="app-grid"></main>
+
+    <section class="log-panel">
+        <div class="log-head">
+            <div><span class="dot"></span><h2>执行记录</h2></div>
+            <button id="btnClearLog" class="btn btn-ghost btn-sm" type="button">清空</button>
+        </div>
+        <pre id="logBox" class="log-box">等待操作…</pre>
+    </section>
+
+    <footer class="auto-foot">连接器状态基于当前机器安装情况；未安装的软件不会假装可用。Adobe 插件/脚本为官方接口模板，首次使用前请先在测试副本上验证。</footer>
+</div>
+<script src="automation.js"></script>
+</body>
+</html>

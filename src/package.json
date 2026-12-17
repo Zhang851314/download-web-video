@@ -1,0 +1,9 @@
+{
+  "name": "download-web-videos",
+  "productName": "download-web-videos",
+  "version": "0.5.1",
+  "description": "download-web-videos by 天佑 - independently improved and rewritten from nrz123/media-downloader with yt-dlp, MSE capture and desktop automation connectors",
+  "main": "main.js",
+  "private": true,
+  "author": "天佑"
+}

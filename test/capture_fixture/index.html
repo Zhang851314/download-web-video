@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MSE fixture booting</title></head>
+<body style="background:#101820;color:#dff;font-family:monospace;padding:20px">
+<h3>download-web-videos — MSE fixture</h3>
+<video id="player" muted playsinline autoplay style="width:320px;height:240px;background:#000"></video>
+<pre id="out">starting...</pre>
+<script>
+(async () => {
+    const out = document.getElementById('out');
+    const report = { hookAtScriptStart: !!(window.__mdcCaptureHook && window.__mdcCaptureHook.version), steps: [] };
+    const diag = (msg) => {
+        try { if (window.__mdcCaptureBridge && window.__mdcCaptureBridge.diag) window.__mdcCaptureBridge.diag(msg); } catch (_) {}
+    };
+    function note(s) {
+        report.steps.push(s);
+        out.textContent = JSON.stringify(report, null, 2);
+        if (window.__mdcCaptureBridge && window.__mdcCaptureBridge.diag) window.__mdcCaptureBridge.diag(JSON.stringify(report));
+    }
+    window.addEventListener('error', (e) => { note('window.error: ' + e.message); });
+    window.addEventListener('unhandledrejection', (e) => { note('unhandledrejection: ' + (e.reason && e.reason.stack ? e.reason.stack : e.reason)); });
+
+    function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+    function waitEvent(target, name, timeoutMs) {
+        return new Promise((resolve, reject) => {
+            const timer = setTimeout(() => { cleanup(); reject(new Error('timeout waiting ' + name)); }, timeoutMs || 8000);
+            function onEvent(ev) { cleanup(); resolve(ev); }
+            function onError(ev) { cleanup(); reject(new Error(name + ' error event: ' + (ev && ev.message ? ev.message : 'unknown'))); }
+            function cleanup() { clearTimeout(timer); target.removeEventListener(name, onEvent); target.removeEventListener('error', onError); }
+            target.addEventListener(name, onEvent, { once: true });
+            target.addEventListener('error', onError, { once: true });
+        });
+    }
+    async function appendBuffer(sb, bytes, label) {
+        const p = waitEvent(sb, 'updateend', 8000);
+        // Intentionally pass a Uint8Array view (not a plain ArrayBuffer) to exercise the bridge.
+        sb.appendBuffer(new Uint8Array(bytes));
+        await p;
+        note('appended ' + label + ' bytes=' + bytes.byteLength);
+    }
+
+    try {
+        if (!report.hookAtScriptStart) throw new Error('capture hook was not installed before page script');
+        const requested = new URLSearchParams(location.search).get('mode') || 'mp4';
+        let mode = requested;
+        if (mode === 'auto') mode = MediaSource.isTypeSupported('video/mp4; codecs="avc1.42C01E"') ? 'mp4' : 'webm';
+        const player = document.getElementById('player');
+        const ms = new MediaSource();
+        const msUrl = URL.createObjectURL(ms);
+        note('mode=' + mode + ' msUrl=' + msUrl + ' ready=' + ms.readyState + ' isTypeSupportedMp4=' + MediaSource.isTypeSupported('video/mp4; codecs="avc1.42C01E"') + ' isTypeSupportedWebm=' + MediaSource.isTypeSupported('video/webm; codecs="vp8"'));
+        const opened = waitEvent(ms, 'sourceopen', 8000);
+        player.src = msUrl;
+        player.play().catch(() => {});
+        await opened;
+        note('sourceopen ready=' + ms.readyState);
+        if (mode === 'mp4') {
+            const v = await (await fetch('/h264_video.mp4')).arrayBuffer();
+            const a = await (await fetch('/aac_audio.mp4')).arrayBuffer();
+            note('fetched video=' + v.byteLength + ' audio=' + a.byteLength);
+            const sbv = ms.addSourceBuffer('video/mp4; codecs="avc1.42C01E"');
+            const sba = ms.addSourceBuffer('audio/mp4; codecs="mp4a.40.2"');
+            await appendBuffer(sbv, v, 'h264_video');
+            await appendBuffer(sba, a, 'aac_audio');
+        } else {
+            const v = await (await fetch('/vp8_video.webm')).arrayBuffer();
+            const a = await (await fetch('/vorbis_audio.webm')).arrayBuffer();
+            note('fetched video=' + v.byteLength + ' audio=' + a.byteLength);
+            const sbv = ms.addSourceBuffer('video/webm; codecs="vp8"');
+            const sba = ms.addSourceBuffer('audio/webm; codecs="vorbis"');
+            await appendBuffer(sbv, v, 'vp8_video');
+            await appendBuffer(sba, a, 'vorbis_audio');
+        }
+        const pauseTest = new URLSearchParams(location.search).get('pausetest') === '1';
+        if (pauseTest) {
+            await sleep(500);
+            const wasPlaying = !player.paused;
+            player.pause();
+            await sleep(1300);
+            report.pauseTest = {
+                wasPlayingBeforePause: wasPlaying,
+                resumedAfterPause: !player.paused,
+                mutedAfterResume: player.muted,
+                currentTime: player.currentTime,
+            };
+            note('PAUSE_TEST ' + JSON.stringify(report.pauseTest));
+            await sleep(700);
+        } else {
+            await sleep(1800);
+        }
+        report.ok = true;
+        report.readyStateAtEnd = ms.readyState;
+        note('SUCCESS');
+        document.title = 'MSE_FIXTURE_OK mode=' + mode;
+        setTimeout(() => {
+            try { if (ms.readyState === 'open') ms.endOfStream(); } catch (_) {}
+        }, 600);
+    } catch (err) {
+        report.ok = false;
+        report.error = err && err.stack ? err.stack : String(err);
+        note('FAILED');
+        document.title = 'MSE_FIXTURE_FAIL ' + String(err && err.message ? err.message : err).slice(0, 80);
+    }
+})();
+</script>
+</body>
+</html>
